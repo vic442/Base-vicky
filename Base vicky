@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title VickyToken
+ * @dev Representing the "First Vicky" persona on the Base network.
+ */
+contract VickyToken is ERC20, Ownable {
+    address public creativeFund;
+
+    constructor(address _creativeFund) ERC20("Vicky", "VICKY") Ownable(msg.sender) {
+        creativeFund = _creativeFund;
+        // Minting 1 Billion VICKY tokens
+        _mint(msg.sender, 1_000_000_000 * 10**decimals());
+    }
+
+    // A special transfer for the Vicky ecosystem that supports creativity
+    function transferWithSupport(address to, uint256 amount) public returns (bool) {
+        uint256 supportFee = amount / 100; // 1% support fee
+        uint256 netAmount = amount - supportFee;
+
+        _transfer(msg.sender, creativeFund, supportFee);
+        _transfer(msg.sender, to, netAmount);
+        return true;
+    }
+}
